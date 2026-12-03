@@ -1,0 +1,19 @@
+name: net_control
+description: "Local plugin for Phone Link: switch the calling phone between 5G only, 5G + 4G and 4G only through Shizuku."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.5.3
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.yash.net_control
+        pluginClass: NetControlPlugin

@@ -1,0 +1,19 @@
+name: media_link
+description: "Local plugin for Phone Link: camera folder access and gallery scan for photo sync."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.5.3
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.yash.media_link
+        pluginClass: MediaLinkPlugin

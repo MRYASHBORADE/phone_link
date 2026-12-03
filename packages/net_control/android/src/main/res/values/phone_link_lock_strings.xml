@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_link_lock_label">Phone Link screen lock</string>
+    <string name="phone_link_lock_description">Lets your other phone turn this screen off and lock it, like pressing the power button. Fingerprint and face unlock keep working. Phone Link does not read anything on the screen.</string>
+</resources>

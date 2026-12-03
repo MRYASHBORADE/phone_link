@@ -1,0 +1,59 @@
+group 'com.yash.net_control'
+version '1.0'
+
+buildscript {
+    ext.kotlin_version = '2.1.0'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.7.3'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'com.yash.net_control'
+    compileSdk 35
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        minSdkVersion 24
+        consumerProguardFiles "consumer-rules.pro"
+    }
+}
+
+dependencies {
+    // Shizuku: runs the network-mode change with ADB (shell) rights, which
+    // hold MODIFY_PHONE_STATE. A normal app can't get that permission.
+    implementation "dev.rikka.shizuku:api:13.1.5"
+    implementation "dev.rikka.shizuku:provider:13.1.5"
+    // ITelephony is a hidden interface; this lifts the reflection block.
+    implementation "org.lsposed.hiddenapibypass:hiddenapibypass:4.3"
+    // Pure-Kotlin adb client: starts Shizuku through the phone's own adbd
+    // (adb over TCP on 127.0.0.1), so no computer is needed after a stop.
+    implementation "dev.mobile:dadb:1.2.10"
+}

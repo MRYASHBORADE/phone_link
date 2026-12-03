@@ -1,0 +1,35 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Connects to the phone's own adbd on 127.0.0.1 to start Shizuku. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- See whether the Shizuku app is installed (Android 11+ package visibility). -->
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+    </queries>
+
+    <application>
+        <!-- Shizuku hands its binder to the app through this provider. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Locks the screen when the other phone asks (power-button style). -->
+        <service
+            android:name="com.yash.net_control.LockService"
+            android:exported="false"
+            android:label="@string/phone_link_lock_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/phone_link_lock_service" />
+        </service>
+    </application>
+</manifest>
