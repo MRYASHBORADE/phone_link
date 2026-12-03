@@ -9,6 +9,13 @@ The photo phone sends a heartbeat over the hotspot every 3 s; the calling phone 
 Each phone rings if it stops hearing the other (out of range, Wi-Fi dropped, or the other
 app was killed). One APK, role chosen on first launch.
 
+Also: [call alerts](#6b-call-alerts-calls-to-the-calling-phone-ring-on-the-photo-phone),
+[photo sync](#6c-photo-sync-11s-camera-photos-appear-on-the-10t),
+[network mode](#6d-network-mode-switch-the-10t-between-5g-only--5g--4g--4g-only-from-the-11s)
+with Shizuku alerts and self-restart,
+[battery of both phones](#6e-battery-both-phones-on-both-phones) and
+[remote screen lock](#6f-screen-lock-lock-the-other-phone-from-either-phone).
+
 ---
 
 ## 1. Install Flutter (once, on your PC)
@@ -167,8 +174,48 @@ One-time setup on the 10T:
 3. Turn the hotspot back on. Shizuku keeps running until the next reboot.
 4. Phone Link > checklist > **Network mode: Shizuku** > Allow ("Allow all the time").
 
-**After every reboot of the 10T**, Shizuku is stopped: redo step 2 (Start only, no pairing).
-Until then the 11S shows *Shizuku is not running on the calling phone*.
+**After every reboot of the 10T**, Shizuku is stopped: redo step 2 (Start only, no pairing),
+or use the PC (see *Shizuku restarts itself* below). Until then the 11S shows
+*Shizuku is not running on the calling phone*.
+
+### Shizuku stopped? You get told at once
+
+MIUI can kill Shizuku without a reboot. The most common cause is the USB mode changing
+when you plug in a cable (that restarts `adbd`, and Shizuku dies with it). So:
+
+- The 10T shows **Shizuku stopped** the moment it happens (tap it to open Shizuku). It
+  clears by itself once Shizuku runs again. *Shizuku: allow Phone Link* means it runs but
+  lost the permission.
+- The 11S shows **Shizuku stopped on the calling phone**.
+- To make it rarer: 10T > Developer options > **Default USB configuration** >
+  **No data transfer**, keep USB debugging on, and turn on *Disable adb authorization
+  timeout*.
+
+### Shizuku restarts itself (no PC needed after the first time)
+
+The 10T can start Shizuku by itself: Phone Link connects to the 10T's **own** adb
+(adb over network, `127.0.0.1:5555`) and runs Shizuku's starter, the same as
+`adb shell .../libshizuku.so` from a PC.
+
+One-time setup:
+1. Plug the 10T into the PC and run `adb tcpip 5555`. This lasts **until the next reboot**,
+   so repeat it after each reboot.
+2. The first time Phone Link connects, the 10T shows **Allow USB debugging?** for
+   *PhoneLink*. Tick **Always allow** and tap Allow. Only needed once.
+
+Then:
+- When Shizuku dies, the 10T **starts it again automatically** (within a second or two;
+  at most one try every 2 min).
+- The network card has a **Start Shizuku** button on the 10T, and **Start Shizuku on the
+  calling phone** on the 11S. The card shows the result.
+- If it says *ADB over network is off*, run `adb tcpip 5555` again (the 10T rebooted). If it
+  says *allow "USB debugging" for PhoneLink*, tap Allow on the 10T. After either of these
+  the automatic restart waits until a button press works.
+- Port 5555 stays open on whatever network the 10T is on until it reboots. Nobody can use
+  it without the 10T's own "Allow USB debugging?" approval, so never allow a prompt you
+  didn't expect.
+- Logs: `SHIZUKU_START from=auto|this phone|photo phone`, `SHIZUKU_START_RESULT ...`,
+  `SHIZUKU_REMOTE off|ok` (11S).
 
 Using it: the 11S home screen has a **Calling phone network** card with the current
 mode, the signal (5G SA / 5G NSA / 4G) and whether calls work. Tap **5G only**,
@@ -196,6 +243,24 @@ percentage, charging state (AC / USB / wireless), **voltage**, **current** and p
 - The other phone's row shows *Last update ... ago* if it hasn't heard from it in 20 s.
 - Needs no permission. Both phones must be on this version.
 
+## 6f. Screen lock (lock the other phone from either phone)
+
+Turns the other phone's screen off and locks it, exactly like pressing its power button.
+Fingerprint and face unlock keep working (it doesn't force the PIN).
+
+- One-time setup, **on each phone you want to be lockable**: Settings > Accessibility >
+  **Phone Link screen lock** > on. The home screen's **Screen lock** card has an
+  *Open Accessibility* button and tells you while it's still off. If MIUI greys the switch
+  out: App info > ⋮ > *Allow restricted settings*, then try again.
+- Lock the other phone: **Lock the calling phone / Lock the photo phone** on the home
+  screen, or **Lock other** on the status notification.
+- The card shows the result: *Other phone locked*, *turn on Phone Link screen lock there*,
+  or *did not answer* (not linked). The command is repeated for 10 s until the other
+  phone answers, and acted on only once.
+- The accessibility service only uses the lock action. It reads nothing on the screen.
+- Needs Android 9 or newer. Both phones must be on this version. Logs: `LOCK_ASK`,
+  `LOCK_RESULT ...` (sender), `LOCK_BY_PEER result=...` (locked phone).
+
 ## 7. Testing (Plan days 13-14)
 
 1. **Logs > Clear** on both phones.
@@ -213,6 +278,8 @@ percentage, charging state (AC / USB / wireless), **voltage**, **current** and p
   those networks (checklist step).
 - Detecting "hotspot is off" on the calling phone is a heuristic. Check the **NET** lines
   in Logs if it looks wrong.
+- Shizuku can't survive a reboot without root. After a reboot, one start is needed from
+  the PC (`adb tcpip 5555`, then the app restarts it) or from Shizuku's Wireless debugging.
 
 ## Project layout
 
@@ -228,5 +295,7 @@ android/app/src/main/
 test/        state machine, protocol, config, network rules, log stats
 packages/call_watch/   local plugin: phone state, caller lookup, reject call
 packages/media_link/   local plugin: camera folder permission, gallery scan (photo sync)
-packages/net_control/  local plugin: network mode via Shizuku, signal state (minSdk 24)
+packages/net_control/  local plugin (minSdk 24): network mode via Shizuku, signal state,
+                       battery, "Shizuku stopped" alert, Shizuku self-start over local
+                       adb (ShizukuStarter.kt, uses dadb), screen lock (LockService.kt)
 ```
